@@ -1,82 +1,57 @@
-import 'package:json_annotation/json_annotation.dart';
+import 'package:equatable/equatable.dart';
 
-part 'vault_item.g.dart';
-
-@JsonSerializable()
-class VaultItem {
-  VaultItem({required this.id, required this.name, required this.type});
+abstract class VaultItem extends Equatable {
+  const VaultItem({
+    required this.id,
+    required this.name,
+    required this.type,
+    required this.notes,
+    required this.description,
+  });
 
   final String id;
   final String name;
   final String type;
-  String? description;
+  final String notes;
+  final String description;
 
-  factory VaultItem.fromJson(Map<String, dynamic> json) {
-    switch (json['type'] as String) {
-      case typeAccount:
-        return Account.fromJson(json);
-      case typeNote:
-        return Note.fromJson(json);
-      default:
-        throw Exception('Unknown VaultItem type: ${json['type']}');
-    }
-  }
-
-  Map<String, dynamic> toJson() {
-    switch (type) {
-      case typeAccount:
-        return (this as Account).toJson();
-      case typeNote:
-        return (this as Note).toJson();
-      default:
-        throw Exception('Unknown VaultItem type: $type');
-    }
-  }
+  @override
+  List<Object?> get props => [id];
 
   static const String typeAccount = 'account';
   static const String typeNote = 'note';
   static const String typeUnknown = 'unknown';
 }
 
-@JsonSerializable()
 class Account extends VaultItem {
-  Account({
+  const Account({
     required this.username,
     required this.password,
     required this.url,
     required super.id,
     required super.name,
+    required super.notes,
+    required super.description,
     super.type = VaultItem.typeAccount,
-  }) {
-    description = username.isEmpty ? type.toUpperCase() : username;
-  }
+  });
 
   final String username;
   final String password;
   final String url;
 
-  factory Account.fromJson(Map<String, dynamic> json) =>
-      _$AccountFromJson(json);
-
   @override
-  Map<String, dynamic> toJson() => _$AccountToJson(this);
+  List<Object?> get props => [id];
 }
 
-@JsonSerializable()
 class Note extends VaultItem {
-  Note({
-    required this.content,
+  const Note({
     required super.name,
     required super.id,
+    required super.notes,
+    required super.description,
     super.type = VaultItem.typeNote,
-  }) {
-    description = content.isEmpty ? type.toUpperCase() : content;
-  }
-
-  final String content;
-
-  factory Note.fromJson(Map<String, dynamic> json) => _$NoteFromJson(json);
+  });
 
   @override
-  Map<String, dynamic> toJson() => _$NoteToJson(this);
+  List<Object?> get props => [id];
 }

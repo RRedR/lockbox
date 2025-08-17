@@ -9,7 +9,7 @@ part of 'vault.dart';
 Vault _$VaultFromJson(Map<String, dynamic> json) => Vault(
       id: json['id'] as String,
       items: (json['items'] as List<dynamic>)
-          .map((e) => VaultItem.fromJson(e as Map<String, dynamic>))
+          .map((e) => VaultItemEntity.fromJson(e as Map<String, dynamic>))
           .toList(),
     );
 

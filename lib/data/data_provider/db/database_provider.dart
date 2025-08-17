@@ -54,4 +54,5 @@ class DatabaseProvider {
   }
 
   static const String mainVaultKey = 'mainVault';
+  static const String vaultBoxKey = 'vaultBox';
 }

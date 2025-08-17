@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lockbox/domain/model/vault_item.dart';
+import 'package:lockbox/l10n/app_localizations.dart';
 
 class ItemTile extends StatelessWidget {
   const ItemTile({
@@ -20,10 +21,24 @@ class ItemTile extends StatelessWidget {
     return ListTile(
       leading: Icon(_mapTypeToIcon(type)),
       title: Text(text),
-      subtitle: Text(description.isEmpty ? type.toUpperCase() : description),
+      subtitle: Text(
+        description.isEmpty ? _typeToDescription(type, context) : description,
+      ),
       trailing: Icon(Icons.chevron_right),
       onTap: onTap,
     );
+  }
+
+  String _typeToDescription(String type, BuildContext context) {
+    final AppLocalizations localizations = AppLocalizations.of(context)!;
+    switch (type) {
+      case VaultItem.typeAccount:
+        return localizations.account;
+      case VaultItem.typeNote:
+        return localizations.note;
+      default:
+        return localizations.unknownType;
+    }
   }
 
   IconData _mapTypeToIcon(String type) {

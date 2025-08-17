@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lockbox/business_logic/vault/vault_bloc.dart';
 import 'package:lockbox/business_logic/vault/vault_event.dart';
 import 'package:lockbox/domain/model/vault_item.dart';
+import 'package:lockbox/l10n/app_localizations.dart';
 import 'package:lockbox/presentation/components/lockbox_text_field.dart';
 import 'package:lockbox/utils/ui_constants.dart';
 
@@ -54,10 +55,11 @@ class _AddAccountPageState extends State<AddAccountPage> {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations localizations = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Add Account',
+        title: Text(
+          localizations.addAccount,
           style: TextStyle(
             color: Colors.white,
             fontSize: 20,
@@ -108,30 +110,30 @@ class _AddAccountPageState extends State<AddAccountPage> {
             children: [
               LockboxTextField(
                 controller: _accountNameController,
-                hintText: 'Account Name',
+                hintText: localizations.accountName,
                 canObscureText: false,
               ),
               const SizedBox(height: Dimensions.size24),
               LockboxTextField(
                 controller: _accountUsernameController,
-                hintText: 'Username',
+                hintText: localizations.username,
                 canObscureText: false,
               ),
               const SizedBox(height: Dimensions.size12),
               LockboxTextField(
                 controller: _accountPasswordController,
-                hintText: 'Password',
+                hintText: localizations.password,
               ),
               const SizedBox(height: Dimensions.size12),
               LockboxTextField(
                 controller: _accountUrlController,
-                hintText: 'URL',
+                hintText: localizations.url,
                 canObscureText: false,
               ),
               const SizedBox(height: Dimensions.size12),
               LockboxTextField(
                 controller: _accountNotesController,
-                hintText: 'Notes',
+                hintText: localizations.notes,
                 canObscureText: false,
                 minLines: 5,
                 maxLines: null,

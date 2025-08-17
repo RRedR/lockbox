@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hive/hive.dart';
 import 'package:lockbox/app_bootstrap.dart';
 import 'package:lockbox/data/model/vault_entity.dart';
 import 'package:lockbox/domain/model/vault_item.dart';
+import 'package:lockbox/l10n/app_localizations.dart';
 import 'package:lockbox/presentation/add_item/add_account_page.dart';
+import 'package:lockbox/presentation/add_item/add_note_page.dart';
 import 'package:lockbox/presentation/edit_item/edit_item_page.dart';
 import 'package:lockbox/presentation/set_master_password/set_master_password_page.dart';
 import 'package:lockbox/presentation/unlock_with_master_password/unlock_vault_page.dart';
@@ -32,6 +35,15 @@ class Lockbox extends StatelessWidget {
           useMaterial3: true,
         ),
         onGenerateRoute: onGenerateRoute,
+        localizationsDelegates: [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: [
+          Locale('en'),
+        ],
       ),
     );
   }
@@ -58,6 +70,11 @@ class Lockbox extends StatelessWidget {
       case Routes.addAccount:
         return MaterialPageRoute(
           builder: (_) => const AddAccountPage(),
+          settings: settings,
+        );
+      case Routes.addNote:
+        return MaterialPageRoute(
+          builder: (_) => const AddNotePage(),
           settings: settings,
         );
       case Routes.viewItem:

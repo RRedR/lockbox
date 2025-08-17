@@ -1,10 +1,8 @@
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
-import 'package:hive/hive.dart';
 import 'package:lockbox/data/data_provider/db/database_provider.dart';
 import 'package:lockbox/data/data_provider/local_storage/local_storage_provider.dart';
-import 'package:lockbox/data/model/vault_entity.dart';
 import 'package:lockbox/data/model/vault_item_entity.dart';
 import 'package:lockbox/domain/model/vault.dart';
 import 'package:lockbox/domain/model/vault_item.dart';

@@ -4,6 +4,7 @@ import 'package:lockbox/business_logic/vault/vault_bloc.dart';
 import 'package:lockbox/business_logic/vault/vault_event.dart';
 import 'package:lockbox/business_logic/vault/vault_state.dart';
 import 'package:lockbox/domain/model/vault_item.dart';
+import 'package:lockbox/l10n/app_localizations.dart';
 import 'package:lockbox/presentation/add_item/add_item_bottom_sheet.dart';
 import 'package:lockbox/presentation/vault/item_tile.dart';
 import 'package:lockbox/router/router.dart';
@@ -113,8 +114,8 @@ class _VaultPageState extends State<VaultPage> {
   Widget _scaffoldTitle() {
     return _isSearching
         ? _buildSearchField()
-        : const Text(
-            'Vault',
+        : Text(
+            AppLocalizations.of(context)!.vault,
             style: TextStyle(
               color: Colors.white,
               fontSize: 20,
@@ -131,7 +132,7 @@ class _VaultPageState extends State<VaultPage> {
         FocusScope.of(context).unfocus();
       },
       decoration: InputDecoration(
-        hintText: 'Search...',
+        hintText: AppLocalizations.of(context)!.search,
         border: InputBorder.none,
       ),
       style: TextStyle(color: Colors.white, fontSize: 18),

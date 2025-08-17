@@ -1,0 +1,23 @@
+{
+  "unlockVaultWithMasterPassword": "Unlock with your Master Password",
+  "enterMasterPassword": "Enter Master Password",
+  "unlockVault": "Unlock Vault",
+  "pleaseEnterYourMasterPassword": "Please enter your Master Password",
+  "account": "Account",
+  "note": "Note",
+  "unknownType": "Unknown type",
+  "vault": "Vault",
+  "search": "Search...",
+  "addAccount": "Add account",
+  "addNote": "Add note",
+  "accountName": "Account name",
+  "username": "Username",
+  "password": "Password",
+  "url": "Url",
+  "notes": "Notes",
+  "noteName": "Note name",
+  "setMasterPassword": "Set Master Password",
+  "confirmMasterPassword": "Confirm Master Password",
+  "setPassword": "Set password",
+  "passwordsDoNotMatch": "Passwords do not match"
+}

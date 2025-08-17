@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lockbox/business_logic/vault/vault_event.dart';
 import 'package:lockbox/business_logic/vault/vault_state.dart';
@@ -30,7 +33,7 @@ class VaultBloc extends Bloc<VaultEvent, VaultState> {
         return;
       }
       final Vault vault = await _repository.getVault(
-        masterPassword: state.masterPassword ?? '',
+        mpHash: state.masterPassword ?? '',
       );
       emit(
         state.copyWith(
@@ -56,7 +59,34 @@ class VaultBloc extends Bloc<VaultEvent, VaultState> {
     QueryVaultState event,
     Emitter<VaultState> emit,
   ) async {
-    // TODO: implement
+    emit(state.copyWith(status: VaultStatus.loading));
+    final bool hasVault = await _repository.hasVault();
+    if (hasVault) {
+      final String mpHash = await _repository.getMasterPasswordHash() ?? '';
+      if (mpHash.isEmpty) {
+        emit(state.copyWith(status: VaultStatus.locked, hasVault: true));
+      } else {
+        final Vault vault = await _repository.unlockVault(mpHash: mpHash);
+        emit(
+          state.copyWith(
+            status: VaultStatus.unlocked,
+            hasVault: hasVault,
+            vault: vault,
+            items: vault.items
+                .map((entity) => entity.toVaultItem())
+                .where(
+                  (item) =>
+                      item.name.contains(state.vaultQuery) ||
+                      item.description.contains(state.vaultQuery),
+                )
+                .toList(),
+            masterPassword: mpHash,
+          ),
+        );
+      }
+    } else {
+      emit(state.copyWith(status: VaultStatus.locked, hasVault: false));
+    }
   }
 
   Future<void> _onLockVault(LockVault event, Emitter<VaultState> emit) async {
@@ -70,9 +100,11 @@ class VaultBloc extends Bloc<VaultEvent, VaultState> {
     try {
       emit(state.copyWith(status: VaultStatus.loading));
       final bool hasVault = await _repository.hasVault();
-      final Vault vault = await _repository.getVault(
-        masterPassword: event.masterPassword,
-      );
+
+      final String mpHash = sha256
+          .convert(utf8.encode(event.masterPassword))
+          .toString();
+      final Vault vault = await _repository.unlockVault(mpHash: mpHash);
       emit(
         state.copyWith(
           status: VaultStatus.unlocked,
@@ -86,7 +118,7 @@ class VaultBloc extends Bloc<VaultEvent, VaultState> {
                     item.description.contains(state.vaultQuery),
               )
               .toList(),
-          masterPassword: event.masterPassword,
+          masterPassword: mpHash,
         ),
       );
     } catch (error) {
@@ -100,15 +132,16 @@ class VaultBloc extends Bloc<VaultEvent, VaultState> {
   ) async {
     try {
       emit(state.copyWith(status: VaultStatus.loading));
-      final Vault vault = await _repository.createVault(
-        masterPassword: event.masterPassword,
-      );
+      final String mpHash = sha256
+          .convert(utf8.encode(event.masterPassword))
+          .toString();
+      final Vault vault = await _repository.setMasterPassword(mpHash: mpHash);
       emit(
         state.copyWith(
           status: VaultStatus.unlocked,
           hasVault: true,
           vault: vault,
-          masterPassword: event.masterPassword,
+          masterPassword: mpHash,
         ),
       );
     } catch (error) {
@@ -129,7 +162,7 @@ class VaultBloc extends Bloc<VaultEvent, VaultState> {
       await _repository.addItemToVault(
         vaultItemData: event.item,
         vault: vault,
-        masterPassword: state.masterPassword!,
+        mpHash: state.masterPassword!,
       );
       emit(
         state.copyWith(

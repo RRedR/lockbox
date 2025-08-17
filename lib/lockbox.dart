@@ -9,16 +9,16 @@ import 'package:lockbox/presentation/add_item/add_account_page.dart';
 import 'package:lockbox/presentation/add_item/add_note_page.dart';
 import 'package:lockbox/presentation/edit_item/edit_item_page.dart';
 import 'package:lockbox/presentation/set_master_password/set_master_password_page.dart';
+import 'package:lockbox/presentation/splash/splash_page.dart';
 import 'package:lockbox/presentation/unlock_with_master_password/unlock_vault_page.dart';
 import 'package:lockbox/presentation/vault/vault_page.dart';
 import 'package:lockbox/presentation/view_item/view_item_page.dart';
 import 'package:lockbox/router/router.dart';
 
 class Lockbox extends StatelessWidget {
-  const Lockbox({required this.vaultBox, required this.hasVault, super.key});
+  const Lockbox({required this.vaultBox, super.key});
 
   final Box<VaultEntity> vaultBox;
-  final bool hasVault;
 
   @override
   Widget build(BuildContext context) {
@@ -52,9 +52,7 @@ class Lockbox extends StatelessWidget {
     switch (settings.name) {
       case Routes.initial:
         return MaterialPageRoute(
-          builder: (_) => hasVault
-              ? const UnlockVaultPage()
-              : const SetMasterPasswordPage(),
+          builder: (_) => const SplashPage(),
           settings: settings,
         );
       case Routes.unlockVault:

@@ -1,6 +1,3 @@
-import 'dart:convert';
-
-import 'package:crypto/crypto.dart';
 import 'package:lockbox/data/data_provider/db/database_provider.dart';
 import 'package:lockbox/data/data_provider/local_storage/local_storage_provider.dart';
 import 'package:lockbox/data/model/vault_item_entity.dart';
@@ -18,13 +15,22 @@ class VaultRepository {
   final DatabaseProvider databaseProvider;
   final LocalStorageProvider localStorageProvider;
 
-  Future<Vault> createVault({required String masterPassword}) async {
+  Future<Vault> setMasterPassword({required String mpHash}) async {
+    await localStorageProvider.setString(
+      key: LocalStorageProvider.masterPasswordKey,
+      value: mpHash,
+    );
+    LockboxLogger.instance.log(
+      'Master password set in the repository.',
+      level: LogLevel.debug,
+    );
+    return createVault(mpHash: mpHash);
+  }
+
+  Future<Vault> createVault({required String mpHash}) async {
     LockboxLogger.instance.log('Creating a new vault in the repository.');
 
     final Vault vault = Vault(id: Uuid().v4(), items: []);
-    final String mpHash = sha256
-        .convert(utf8.encode(masterPassword))
-        .toString();
     await databaseProvider.createVault(vault: vault, masterPassword: mpHash);
 
     LockboxLogger.instance.log(
@@ -39,23 +45,27 @@ class VaultRepository {
     return databaseProvider.hasVault();
   }
 
-  Future<Vault> getVault({required String masterPassword}) async {
-    final String mpHash = sha256
-        .convert(utf8.encode(masterPassword))
-        .toString();
+  Future<String?> getMasterPasswordHash() async {
+    return await localStorageProvider.getString(
+      key: LocalStorageProvider.masterPasswordKey,
+      defaultValue: '',
+    );
+  }
+
+  Future<Vault> getVault({required String mpHash}) async {
     return databaseProvider.getVault(masterPassword: mpHash);
   }
 
   Future<void> addItemToVault({
     required Map<String, dynamic> vaultItemData,
     required Vault vault,
-    required String masterPassword,
+    required String mpHash,
   }) async {
     try {
       vaultItemData['id'] = Uuid().v4().toString();
       final VaultItemEntity vaultItem = VaultItemEntity.fromJson(vaultItemData);
       vault.items.add(vaultItem);
-      await _syncVault(vault: vault, masterPassword: masterPassword);
+      await _syncVault(vault: vault, mpHash: mpHash);
     } catch (error) {
       LockboxLogger.instance.log(
         'Failed to add item to vault: $vaultItemData ${error.toString()}',
@@ -68,34 +78,25 @@ class VaultRepository {
   Future<void> deleteItemFromVault({
     required VaultItem vaultItem,
     required Vault vault,
-    required String masterPassword,
+    required String mpHash,
   }) async {
     vault.items.removeWhere((item) => item.id == vaultItem.id);
-    await _syncVault(vault: vault, masterPassword: masterPassword);
+    await _syncVault(vault: vault, mpHash: mpHash);
   }
 
   Future<void> _syncVault({
     required Vault vault,
-    required String masterPassword,
+    required String mpHash,
   }) async {
-    final String mpHash = sha256
-        .convert(utf8.encode(masterPassword))
-        .toString();
-    await databaseProvider.syncVault(
-      vault: vault,
-      masterPassword: mpHash,
-    );
+    await databaseProvider.syncVault(vault: vault, masterPassword: mpHash);
   }
 
-  Future<Vault> unlockVault({required String masterPassword}) async {
-    final String mpHash = sha256
-        .convert(utf8.encode(masterPassword))
-        .toString();
+  Future<Vault> unlockVault({required String mpHash}) async {
     await localStorageProvider.setString(
       key: LocalStorageProvider.masterPasswordKey,
       value: mpHash,
     );
-    return getVault(masterPassword: mpHash);
+    return getVault(mpHash: mpHash);
   }
 
   Future<void> lockVault() async {

@@ -14,10 +14,5 @@ void main() async {
     DatabaseProvider.vaultBoxKey,
   );
 
-  runApp(
-    Lockbox(
-      vaultBox: vaultBox,
-      hasVault: vaultBox.get(DatabaseProvider.mainVaultKey) != null,
-    ),
-  );
+  runApp(Lockbox(vaultBox: vaultBox));
 }
